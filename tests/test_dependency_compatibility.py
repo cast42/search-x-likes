@@ -106,16 +106,28 @@ def test_updated_openai_client_embedding_request():
     assert requests[0]["model"] == "text-embedding-3-small"
 
 
-def test_updated_openai_client_propagates_api_errors():
+@pytest.mark.parametrize(
+    ("text", "model", "status_code", "error"),
+    [
+        ("", "text-embedding-ada-002", 400, openai.BadRequestError),
+        ("test", "invalid_model", 404, openai.NotFoundError),
+    ],
+)
+def test_updated_openai_client_propagates_api_errors(text, model, status_code, error):
     def respond(request):
-        return httpx2.Response(400, json={"error": {"message": "Invalid input", "type": "invalid_request_error"}})
+        payload = json.loads(request.content)
+        assert payload["input"] == [text]
+        assert payload["model"] == model
+        return httpx2.Response(
+            status_code, json={"error": {"message": "Invalid embedding request", "type": "invalid_request_error"}}
+        )
 
     api_key = "unused"
     with (
         openai.OpenAI(api_key=api_key, http_client=httpx2.Client(transport=httpx2.MockTransport(respond))) as client,
-        pytest.raises(openai.BadRequestError),
+        pytest.raises(error),
     ):
-        embed_posts.get_embedding(client, "")
+        embed_posts.get_embedding(client, text, model)
 
 
 def test_batch_embedding_writes_parquet(tmp_path, monkeypatch):

@@ -96,6 +96,18 @@ Use `ruff` for linting and formatting, `ty` for type checking, and `pytest` for 
 Run `just check` for the repository checks, or `uv run ty check --python-version 3.15`
 to check the code against the next Python version without installing Python 3.15 dependencies.
 
+The default test suite (`just test` or `uv run pytest`) uses mocked OpenAI responses
+and does not require an API key or consume API credits. To run the live OpenAI
+embedding tests explicitly, set `OPENAI_API_KEY` and run:
+
+```bash
+uv run pytest -m live_openai
+```
+
+These tests make real API requests and require available credits. They are
+not part of the automatic CI checks. The **Live OpenAI tests** GitHub Actions
+workflow can also be started manually once this change is on the default branch.
+
 The documentation is built with `mkdocs`, `mkdocs-material` and `mkdocstrings`.
 
 ## Datasets
