@@ -28,8 +28,6 @@ jobs:
           tool: just@1.53.0
 
       - name: Run checks
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: just check
 
   tests-and-type-check:
@@ -51,13 +49,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Run tests
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: uv run python -m pytest tests --cov --cov-config=pyproject.toml --cov-report=xml
 
       - name: Check typing
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           uv run ty check
           uv run ty check --python-version 3.15
